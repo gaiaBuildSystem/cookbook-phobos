@@ -2,6 +2,7 @@
     "name": "PhobOS",
     "machine": "qemuarm64",
     "arch": "linux/arm64",
+    "debian": "forky",
     "version": {
         "major": 0,
         "minor": 4,
