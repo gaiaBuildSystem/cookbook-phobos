@@ -1,6 +1,7 @@
 {
     "name": "PhobOS",
     "machine": "intel",
+    "debian": "forky",
     "arch": "linux/amd64",
     "version": {
         "major": 0,
