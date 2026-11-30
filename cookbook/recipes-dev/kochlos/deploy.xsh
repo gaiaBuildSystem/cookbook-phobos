@@ -68,3 +68,22 @@ print(
     color=Color.WHITE,
     bg_color=BgColor.GREEN
 )
+
+
+# deploy the system wide configuration for kochlos
+sudo mkdir -p @(_IMAGE_MNT_ROOT)/usr/share/kochlos
+sudo chown -R root:root @(_IMAGE_MNT_ROOT)/usr/share/kochlos
+sudo chmod -R u=rwX,go=rX @(_IMAGE_MNT_ROOT)/usr/share/kochlos
+
+sudo install -d -m 0755 @(_IMAGE_MNT_ROOT)/usr/share/kochlos/
+sudo install -m 0644 @(_path)/config/mcp.json @(_IMAGE_MNT_ROOT)/usr/share/kochlos/mcp.json
+
+sudo install -d -m 0755 @(_IMAGE_MNT_ROOT)/usr/share/kochlos/skills/
+sudo install -m 0644 @(_path)/config/phobos-github.md @(_IMAGE_MNT_ROOT)/usr/share/kochlos/skills/phobos-github.md
+
+
+print(
+    "Deploying kochlos configuration, ok",
+    color=Color.WHITE,
+    bg_color=BgColor.GREEN
+)
