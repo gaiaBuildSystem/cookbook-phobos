@@ -78,6 +78,25 @@ while true; do
     sleep 10s
 done
 
+# the network operations below use TLS, so wait for the clock to be synced
+# (this is done here, not in the unit, so the image is shown right away)
+convert \
+    /home/phobos/back.jpg \
+    -gravity SouthWest \
+    -pointsize 60 \
+    -fill white \
+    -gravity NorthWest \
+    -annotate 0x0+1029+570 \
+    "Calling Torizon Cloud" \
+    /home/phobos/back1.jpg
+
+pkill -HUP drmi
+
+while [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" != "yes" ]; do
+    echo "Waiting for system time to be synchronized..." >&2
+    sleep 5s
+done
+
 ret=$(curl -fsSL "https://app.torizon.io/api/provision-code")
 
 # Check if curl command succeeded

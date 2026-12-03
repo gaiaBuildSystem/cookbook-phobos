@@ -1,8 +1,7 @@
 [Unit]
 Description=Pair Torizon FB App
 ConditionPathExists=!/var/sota/import/info.json
-After=network-online.target rc-local.service systemd-user-sessions.service getty.target
-Wants=network-online.target
+After=rc-local.service systemd-user-sessions.service getty.target
 
 [Service]
 Type=exec
