@@ -17,11 +17,24 @@
 #
 #   /mnt/root            the deployment, bound (writable: its /etc; /var,
 #                        /home and the others are links into /sysroot)
-#   /mnt/root/usr        read-only, with unkernel's kw layer on top (its
-#                        /usr: kwbox, /usr/lib/kw, kw-overlay)
+#   /mnt/root/usr        the deployment's /usr bound read-only, as
+#                        ostree-prepare-root does, with unkernel's kw layer
+#                        (its /usr: kwbox, /usr/lib/kw, kw-overlay) copied
+#                        in each boot. Not an overlay on top: ostree admin
+#                        unlock (mars dev) mounts its own overlay on /usr,
+#                        over the deployment's /usr, which the kernel allows
+#                        only one overlay above the sysroot's (2 stacked at
+#                        most), and the kw tools stay in it
 #   /mnt/root/etc        the kw layer's /etc files copied in: kw-* ones
 #                        each boot, the others only where missing
-#   /mnt/root/sysroot    the sysroot (preswitch, from 90-root.sh)
+#   /mnt/root/sysroot    the sysroot (preswitch, from 90-root.sh), with
+#                        ostree/deploy/STATEROOT/backing on a file system an
+#                        overlay can take as its upper layer (ostree admin
+#                        unlock keeps the unlocked /usr's changes there, and
+#                        the sysroot is an overlay itself): the data disk's
+#                        /data/distros/NAME/ostree-backing (ext4), else a
+#                        directory in /run (tmpfs); emptied each boot, as
+#                        ostree wants that data gone after a reboot
 #   /run/ostree-booted   libostree, aktualizr and mars then find the
 #                        booted deployment: the one whose device and inode
 #                        are those of /
@@ -101,12 +114,41 @@ ostree_etc() {
 	local f
 	(cd /kw/lower/layer/etc 2>/dev/null && find . -type f) | while IFS= read -r f; do
 		f=${f#./}
-		mkdir -p "$1/${f%/*}"
+		case $f in */*) mkdir -p "$1/${f%/*}" ;; esac
 		case ${f##*/} in
 		kw-*) cp -a "/kw/lower/layer/etc/$f" "$1/$f" ;;
 		*) [ -e "$1/$f" ] || cp -a "/kw/lower/layer/etc/$f" "$1/$f" ;;
 		esac
 	done
+}
+
+# ostree_usr DIR: the kw layer's /usr files in DIR, the deployment's /usr
+# (the files and links, replaced, so none is written through a hard link
+# into the repo; unkernel names them kw-* or puts them under /usr/lib/kw,
+# so none is the distro's)
+ostree_usr() {
+	local f
+	(cd /kw/lower/layer/usr 2>/dev/null && find . ! -type d) | while IFS= read -r f; do
+		f=${f#./}
+		case $f in */*) mkdir -p "$1/${f%/*}" ;; esac
+		rm -f "$1/$f"
+		cp -a "/kw/lower/layer/usr/$f" "$1/$f"
+	done
+}
+
+# ostree_backing UPPER: ostree/deploy/STATEROOT/backing of the deployment
+# on a real file system (see the top), empty; UPPER is the sysroot's upper
+# layer, on the data disk or not
+ostree_backing() {
+	local src stateroot=${deploy#/kw/sysroot/ostree/deploy/}
+	stateroot=${stateroot%%/*}
+	ostree_backing=/kw/sysroot/ostree/deploy/$stateroot/backing
+	case $1 in
+	/data/*) src=${1%/*}/ostree-backing ;;
+	*) src=/run/kw-ostree-backing ;;
+	esac
+	rm -rf "$src" && mkdir -p "$src" "$ostree_backing" &&
+		mount --bind "$src" "$ostree_backing"
 }
 
 # overlay LOWER UPPER WORK: for a sysroot image, the deployment as the root
@@ -115,18 +157,24 @@ overlay() {
 	ostree_sysroot "$1" || { overlay_plain "$@"; return; }
 	mkdir -p /kw/sysroot
 	mount -t overlay overlay -o "lowerdir=$1,upperdir=$2,workdir=$3,redirect_dir=off,index=off,xino=off,metacopy=off" /kw/sysroot || return 1
-	if ! ostree_deployment ||
-		! mount --bind "$deploy" /mnt/root ||
-		! mount -t overlay overlay -o "ro,lowerdir=/kw/lower/layer/usr:$deploy/usr,redirect_dir=off,index=off,xino=off,metacopy=off" /mnt/root/usr; then
+	if ! ostree_deployment || ! ostree_backing "$2"; then
 		unroot
 		return 1
 	fi
-	ostree_etc /mnt/root/etc
+	ostree_usr "$deploy/usr"
+	ostree_etc "$deploy/etc"
+	if ! mount --bind "$deploy" /mnt/root ||
+		! mount --bind "$deploy/usr" /mnt/root/usr ||
+		! mount -o remount,bind,ro /mnt/root/usr; then
+		unroot
+		return 1
+	fi
 }
 
 unroot() {
 	! mountpoint -q /mnt/root/usr || umount /mnt/root/usr
 	! mountpoint -q /mnt/root || umount /mnt/root
+	[ -z "$ostree_backing" ] || ! mountpoint -q "$ostree_backing" || umount "$ostree_backing"
 	! mountpoint -q /kw/sysroot || umount /kw/sysroot
 }
 
