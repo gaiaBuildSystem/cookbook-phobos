@@ -36,6 +36,14 @@ if [ "$EUID" -ne 0 ]; then
     exit 69
 fi
 
+# whether the internet answers: ping, else a TCP connection to the same
+# host (DNS, port 53), for a network that carries no ICMP (a firewall that
+# drops it; the wasm machine, whose network is TCP and UDP over Wisp)
+online() {
+    ping -c 1 8.8.8.8 > /dev/null 2>&1 ||
+        timeout 5 bash -c ': < /dev/tcp/8.8.8.8/53' 2> /dev/null
+}
+
 # load the first image
 cp /usr/share/pair-fb/diagrams.jpg /home/phobos/back.jpg
 drmset $card_id
@@ -44,8 +52,7 @@ drmi /home/phobos/back.jpg $card_id 1 &
 # let's wait some time
 sleep 10s
 
-ping -c 1 8.8.8.8 > /dev/null 2>&1
-if [ $? -ne 0 ]; then
+if ! online; then
     echo "No internet connection. Retrying..." >&2
 
     # Annotate the image with error message
@@ -66,8 +73,7 @@ fi
 
 # Wait for internet connection with retries
 while true; do
-    ping -c 1 8.8.8.8 > /dev/null 2>&1
-    if [ $? -eq 0 ]; then
+    if online; then
         # Internet is available, break out of the loop
         break
     fi
@@ -92,7 +98,10 @@ convert \
 
 pkill -HUP drmi
 
-while [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" != "yes" ]; do
+# (only while an NTP client runs to sync it: the wasm machine has none, its
+# clock is the host's)
+while systemctl is-active -q systemd-timesyncd &&
+    [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" != "yes" ]; do
     echo "Waiting for system time to be synchronized..." >&2
     sleep 5s
 done

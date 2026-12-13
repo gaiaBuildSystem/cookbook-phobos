@@ -8,7 +8,9 @@
 # retry 3x
 for i in {1..3}
 do
-    if ping -c 1 google.com
+    # ping, else a TCP connection to the same host, for a network that
+    # carries no ICMP (a firewall that drops it; the wasm machine's Wisp)
+    if ping -c 1 google.com || timeout 5 bash -c ': < /dev/tcp/google.com/443' 2> /dev/null
     then
         break
     # else we are in the last iteration exit
