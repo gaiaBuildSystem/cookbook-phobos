@@ -1,0 +1,38 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (c) 2026 MicroHobby
+#
+# fw_printenv for the wasm machine, which has no u-boot: the environment is
+# /boot/kw-uboot.env (key=value lines) in the OSTree sysroot, kept on the
+# data disk; the initramfs reads it to pick the deployment, as u-boot's
+# boot.src does (cookbook-phobos ostree recipe, wasm/kw-ostree.sh).
+#
+#   fw_printenv              every variable
+#   fw_printenv NAME...      NAME=VALUE for each; "## Error: "NAME" not
+#                            defined" and exit 1 for one that is not
+#   fw_printenv -n NAME      the value alone
+# -c FILE and -l DIR (other configurations) are ignored.
+
+env=/boot/kw-uboot.env
+only=
+while [ $# -gt 0 ]; do
+	case $1 in
+	-n | --noheader) only=1 ;;
+	-c | --config | -l | --lock) shift ;;
+	-*) ;;
+	*) break ;;
+	esac
+	shift
+done
+
+if [ $# -eq 0 ]; then
+	[ ! -r "$env" ] || cat "$env"
+	exit 0
+fi
+rc=0
+for k; do
+	line=$(grep -m 1 "^$k=" "$env" 2>/dev/null) ||
+		{ echo "## Error: \"$k\" not defined" >&2; rc=1; continue; }
+	if [ -n "$only" ]; then echo "${line#*=}"; else echo "$line"; fi
+done
+exit $rc

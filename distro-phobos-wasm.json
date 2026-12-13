@@ -1,0 +1,38 @@
+{
+    "name": "PhobOS",
+    "machine": "wasm",
+    "arch": "linux/arm64",
+    "debian": "forky",
+    "version": {
+        "major": 0,
+        "minor": 4,
+        "patch": 0,
+        "build": 0,
+        "variant": "ota",
+        "codename": "lion-killer"
+    },
+    "useInitramfs": true,
+    "maxImgSize": 4724,
+    "searchForRecipesOn": [
+        "../gaia/cookbook",
+        "cookbook",
+        "../cookbook-wasm/cookbook"
+    ],
+    "excludeRecipes": [
+        "recipes-bsp",
+        "recipes-qcom",
+        "recipes-synaptics",
+        "recipes-kernel/linux/",
+        "linux-firmware",
+        "initramfs-php",
+        "ostree-initramfs",
+        "fstab",
+        "resize-helper",
+        "simple-splash",
+        "easy-splash",
+        "microsoft",
+        "powershell",
+        "neofetch"
+    ],
+    "$schema": "./schema/distro.json"
+}

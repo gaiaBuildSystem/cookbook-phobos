@@ -1,0 +1,53 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (c) 2026 MicroHobby
+#
+# fw_setenv for the wasm machine, which has no u-boot: the environment is
+# /boot/kw-uboot.env (key=value lines) in the OSTree sysroot, kept on the
+# data disk; the initramfs reads it to pick the deployment, as u-boot's
+# boot.src does (cookbook-phobos ostree recipe, wasm/kw-ostree.sh).
+#
+#   fw_setenv NAME VALUE...  set NAME (the values joined by spaces)
+#   fw_setenv NAME           delete NAME
+#   fw_setenv -s FILE        each line "NAME VALUE" of FILE ("-": stdin)
+# -c FILE and -l DIR (other configurations) are ignored.
+
+env=/boot/kw-uboot.env
+script=
+while [ $# -gt 0 ]; do
+	case $1 in
+	-s | --script) script=$2; shift ;;
+	-c | --config | -l | --lock) shift ;;
+	-*) ;;
+	*) break ;;
+	esac
+	shift
+done
+
+# set NAME [VALUE]: on a copy of the file, then in its place
+set_one() {
+	t=$(mktemp "$env.XXXXXX") || exit 1
+	grep -v "^$1=" "$env" 2>/dev/null > "$t"
+	name=$1
+	shift
+	[ $# -eq 0 ] || printf '%s=%s\n' "$name" "$*" >> "$t"
+	chmod 644 "$t"
+	mv "$t" "$env"
+}
+
+mkdir -p "${env%/*}"
+exec 9> "$env.lock"
+flock 9 2>/dev/null
+if [ -n "$script" ]; then
+	[ "$script" = - ] && script=/dev/stdin
+	while read -r k v; do
+		case $k in '' | '#'*) continue ;; esac
+		if [ -n "$v" ]; then set_one "$k" "$v"; else set_one "$k"; fi
+	done < "$script"
+elif [ $# -ge 1 ]; then
+	set_one "$@"
+else
+	echo "usage: fw_setenv NAME [VALUE...] | -s FILE" >&2
+	exit 1
+fi
+sync "$env" 2>/dev/null || sync

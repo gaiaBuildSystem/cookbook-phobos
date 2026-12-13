@@ -29,7 +29,8 @@
                 "luna",
                 "arduino-uno-q",
                 "arduino-ventuno-q",
-                "orin"
+                "orin",
+                "wasm"
             ]
         }
     }

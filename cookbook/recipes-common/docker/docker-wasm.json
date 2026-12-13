@@ -1,0 +1,18 @@
+{
+    "name": "docker",
+    "type": "package",
+    "priority": 1,
+    "support": [
+        "linux/arm64"
+    ],
+    "env": {
+        "DOCKER_ALTERNATIVES_ADMINDIR": "/usr/var/lib/dpkg/alternatives"
+    },
+    "targetDeps": [
+        "crun"
+    ],
+    "afterDeployRecipes": [
+        "wasm/daemon.xsh"
+    ],
+    "merge": true
+}
