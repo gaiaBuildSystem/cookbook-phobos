@@ -59,10 +59,11 @@ sudo -k \
     echo "detaching ..."
 
 
-$XONSH_SUBPROC_CMD_RAISE_ERROR = False
-sudo umount @(f"{_IMAGE_MNT_BOOT}-ota")
-sudo umount @(f"{_IMAGE_MNT_ROOT}-ota")
-$XONSH_SUBPROC_CMD_RAISE_ERROR = True
+# only what createotadisk.py mounted (a build that stopped before it, or
+# one without it, has none: umount would fail)
+for _mnt in [f"{_IMAGE_MNT_BOOT}-ota", f"{_IMAGE_MNT_ROOT}-ota"]:
+    if os.path.ismount(_mnt):
+        sudo umount @(_mnt)
 
 
 # check if the image file exists

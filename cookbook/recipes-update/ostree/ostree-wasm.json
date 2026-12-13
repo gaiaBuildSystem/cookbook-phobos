@@ -7,7 +7,7 @@
     ],
     "env": {
         "OSTREE_GARAGE_PUSH": "false",
-        "UNKERNEL_EROFS_SOURCE": "ostree"
+        "UNKERNEL_EROFS_SOURCE": "ota"
     },
     "hostDeps": [
         "ostree",
@@ -49,6 +49,7 @@
     "bundleRecipes": [
         "moveinitramfs.py",
         "fixuprootfs.py",
+        "createotadisk.py",
         "pushplatform.xsh"
     ]
 }
