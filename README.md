@@ -34,6 +34,7 @@ PhobOS is compatible with the Torizon ecosystem. It uses OSTree to manage the sy
 | Toradex Verdin iMX8M Plus   | imx8mp-verdin       |
 | QEMU x86_64                 | qemux86-64          |
 | QEMU arm64                  | qemuarm64           |
+| Browser (unkernel, Wasm)    | wasm                |
 
 
 ## Building PhobOS
