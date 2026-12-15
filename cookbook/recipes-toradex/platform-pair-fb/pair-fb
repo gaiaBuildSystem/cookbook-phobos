@@ -147,7 +147,7 @@ LOCAL_IP=$(cat /tmp/gaia-info.json | jq -r '."software-summary"."local-ip"')
 HOSTNAME=$(cat /tmp/gaia-info.json | jq -r '."software-summary"."hostname"')
 
 # id, deviceIp, pairingCode, hostName
-RET_ID=$(curl -v "http://ec2-3-133-114-116.us-east-2.compute.amazonaws.com/api/DevicePair/pair?id=0&deviceIp=${LOCAL_IP}&pairingCode=${raw_code}&hostName=${HOSTNAME}")
+RET_ID=$(curl -v "http://ec2-13-184-125-231.us-east-2.compute.amazonaws.com/api/DevicePair/pair?id=0&deviceIp=${LOCAL_IP}&pairingCode=${raw_code}&hostName=${HOSTNAME}")
 
 echo ""
 echo -e "Access ${BLUE}https://pair.torizon.io${NC} and use code [${YELLOW}$code${NC}] to pair this device"
