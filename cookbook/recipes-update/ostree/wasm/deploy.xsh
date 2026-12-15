@@ -16,7 +16,7 @@
 # an OSTree deployment it is part of the read-only /usr and of /etc. From
 # unkernel's base, which the unkernel-guest recipe builds (its build step
 # runs before this one). The /usr files replace the rootfs's; in /etc the
-# kw-* files do, the others only where the rootfs has none.
+# kw-* files do, the others only where the rootfs has none. And /data.
 
 # use the xonsh environment to update the OS environment
 $UPDATE_OS_ENVIRON = True
@@ -50,6 +50,9 @@ if not os.path.isfile(f"{_LAYER}/usr/bin/kwbox"):
     Error_Out(f"{_LAYER} not found (the unkernel-guest recipe builds it)", Error.ENOENT)
 
 sudo -k cp -a --no-preserve=ownership @(f"{_LAYER}/usr/.") @(f"{_IMAGE_MNT_ROOT}/usr/")
+# /data, the data disk's mount point (the kw layer's /data on DeimOS): a
+# deployment's top directory is immutable, the initramfs cannot make it
+sudo -k install -d -m 755 @(f"{_IMAGE_MNT_ROOT}/data")
 
 for _dir, _dirs, _names in os.walk(f"{_LAYER}/etc"):
     _rel = os.path.relpath(_dir, _LAYER)

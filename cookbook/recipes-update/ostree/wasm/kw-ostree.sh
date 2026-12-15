@@ -120,6 +120,18 @@ ostree_backing() {
 		mount --bind "$src" "$ostree_backing"
 }
 
+# ostree_data: /data in the deployment, where 90-root.sh moves the data
+# disk. The commit has it (wasm/deploy.xsh); a deployment of a commit
+# without it (made on the device by mars commit from an older one) gets
+# it here. ostree makes each deployment's top directory immutable, so the
+# flag goes off for the mkdir and back on
+ostree_data() {
+	[ ! -d "$deploy/data" ] || return 0
+	chattr -i "$deploy" 2>/dev/null
+	mkdir "$deploy/data"
+	chattr +i "$deploy" 2>/dev/null
+}
+
 # overlay LOWER UPPER WORK: for a sysroot image, the deployment as the root
 # (see the top); any other image as before
 overlay() {
@@ -130,6 +142,7 @@ overlay() {
 		unroot
 		return 1
 	fi
+	ostree_data
 	if ! mount --bind "$deploy" /mnt/root ||
 		! mount --bind "$deploy/usr" /mnt/root/usr ||
 		! mount -o remount,bind,ro /mnt/root/usr; then

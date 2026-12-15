@@ -33,6 +33,9 @@ only (`*-wasm.json` next to the recipes' own):
   overlay layer; an OSTree `/usr` takes no extra overlay (`mars dev`
   mounts its own), so `wasm/deploy.xsh` installs the layer in the rootfs
   before the commit, and updates carry it with the kernel it belongs to.
+  It also makes `/data`, the data disk's mount point: ostree makes a
+  deployment's top directory immutable, so the initramfs cannot (for a
+  deployment without one it clears the flag for the `mkdir`).
 - **The kernel in the commit.** `ostree admin deploy` needs one in
   `/usr/lib/modules/KVER/`: `wasm/movekernel.xsh` puts the wasm kernel
   there (`vmlinux32.wasm`, which the page boots), and `moveinitramfs.py`
