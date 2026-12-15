@@ -27,6 +27,12 @@ only (`*-wasm.json` next to the recipes' own):
   at its top, which the initramfs reads). The distro lists `cookbook`
   before `../cookbook-wasm/cookbook`, so the OTA image exists when
   `erofs.xsh` runs.
+- **unkernel's kw layer in the commit.** On DeimOS the initramfs puts
+  unkernel's kw layer (kwbox, `/usr/lib/kw`, kw-overlay, the guest Vulkan
+  and VA-API drivers, the kw-* `/etc` files) on top of the root as an
+  overlay layer; an OSTree `/usr` takes no extra overlay (`mars dev`
+  mounts its own), so `wasm/deploy.xsh` installs the layer in the rootfs
+  before the commit, and updates carry it with the kernel it belongs to.
 - **The kernel in the commit.** `ostree admin deploy` needs one in
   `/usr/lib/modules/KVER/`: `wasm/movekernel.xsh` puts the wasm kernel
   there (`vmlinux32.wasm`, which the page boots), and `moveinitramfs.py`
@@ -38,15 +44,13 @@ only (`*-wasm.json` next to the recipes' own):
   its changes on the data disk, `/boot/loader/uEnv.txt` (which every
   `ostree admin deploy` writes, by aktualizr, mars or by hand) names the
   deployment in `bootargs` (`bootargs2` for a rollback), the deployment
-  becomes `/` with `/sysroot` under it and a read-only `/usr` (unkernel's
-  tools copied in), and `/run/ostree-booted` lets libostree, aktualizr
+  becomes `/` with `/sysroot` under it and a read-only `/usr`, and `/run/ostree-booted` lets libostree, aktualizr
   and mars find the booted deployment. `ostree admin unlock` (`mars dev`)
   works: the sysroot is an overlay, which an overlay cannot take as its
   upper layer, so `ostree/deploy/phobos/backing`, where unlock keeps the
   unlocked `/usr`'s changes, is the data disk's
   `/data/distros/phobos/ostree-backing` (or memory without a data disk),
-  emptied each boot as ostree expects. A `mars commit` then commits
-  unkernel's tools in `/usr` too.
+  emptied each boot as ostree expects.
 - **The u-boot environment.** There is none, so `wasm/fw_printenv` and
   `wasm/fw_setenv` keep it as `key=value` lines in `/boot/kw-uboot.env` of
   the sysroot, saved with the data disk. The initramfs keeps `boot.src`'s
