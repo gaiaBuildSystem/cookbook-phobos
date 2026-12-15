@@ -90,6 +90,10 @@ sudo \
     install -m 755 \
     @(f"{_path}/files/01_log_rollback_info.sh") \
     @(f"{_IMAGE_MNT_ROOT}/etc/greenboot/green.d")
+sudo \
+    install -m 755 \
+    @(f"{_path}/files/02_ostree_cleanup.sh") \
+    @(f"{_IMAGE_MNT_ROOT}/etc/greenboot/green.d")
 
 # utils
 sudo \
