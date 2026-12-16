@@ -9,8 +9,8 @@
     "version": "0.0.3",
     "source": "https://github.com/gaiaBuildSystem/mars",
     "ref": {
-        "linux/amd64": "25e6f5ac97b9aef25409ee5969c5f9fb05bf02b4",
-        "linux/arm64": "25e6f5ac97b9aef25409ee5969c5f9fb05bf02b4"
+        "linux/amd64": "467091ff1966b7dffb9a5eb8b52da610ea801733",
+        "linux/arm64": "467091ff1966b7dffb9a5eb8b52da610ea801733"
     },
     "hostAsContainer": true,
     "containerImage": {
