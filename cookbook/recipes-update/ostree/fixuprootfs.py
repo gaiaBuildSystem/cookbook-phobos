@@ -105,8 +105,15 @@ _cmds += [
     f"mkdir -p {_os_tree_cloned_rootfs}/tmp",
 
     # move the etc to /usr/etc
-    f"mv {_os_tree_sysroot_path}/etc {_os_tree_cloned_rootfs}/usr/etc"
+    f"mv {_os_tree_sysroot_path}/etc {_os_tree_cloned_rootfs}/usr/etc",
     # "mkdir -p {_os_tree_cloned_rootfs}/usr/etc",
+
+    # the SSH host keys made when openssh-server was installed would be the
+    # same on every device, and anyone with the image would have them: drop
+    # them, and ssh.service makes each device's own before sshd starts
+    f"bash -c 'rm -f {_os_tree_cloned_rootfs}/usr/etc/ssh/ssh_host_*'",
+    f"install -D -m 644 {_path}/files/ssh-host-keys.conf "
+    f"{_os_tree_cloned_rootfs}/usr/lib/systemd/system/ssh.service.d/10-host-keys.conf",
 ]
 
 # FIXME: we need to add a way to maintain new builds
