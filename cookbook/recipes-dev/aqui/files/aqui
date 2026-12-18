@@ -1,14 +1,17 @@
 #!/bin/bash
 # aqui: UDP broadcast beacon
-# announces the device on the local network every AQUI_INTERVAL seconds
+# announces the device on the local network every AQUI_INTERVAL seconds;
+# AQUI_TARGET sends it to one host instead of the broadcast address
 
 AQUI_PORT=${AQUI_PORT:-9999}
 AQUI_INTERVAL=${AQUI_INTERVAL:-5}
+AQUI_TARGET=${AQUI_TARGET:-255.255.255.255}
 
 # the values are interpolated into the socat address, whose options are
 # comma separated, and into sleep, so accept plain numbers only
 [[ "${AQUI_PORT}" =~ ^[0-9]+$ ]] || { echo "E: AQUI_PORT must be numeric" && exit 1; }
 [[ "${AQUI_INTERVAL}" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "E: AQUI_INTERVAL must be numeric" && exit 1; }
+[[ "${AQUI_TARGET}" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "E: AQUI_TARGET must be an IPv4 address or a host name" && exit 1; }
 
 SOCAT=$(which socat) || { echo "E: You must have socat" && exit 1; }
 IFCONFIG=$(which ifconfig) || { echo "E: You must have ifconfig" && exit 1; }
@@ -78,7 +81,7 @@ while true; do
 
     # the network may not be ready yet, so do not die on send errors
     echo -n "${MESSAGE}" | \
-        ${SOCAT} - UDP-DATAGRAM:255.255.255.255:${AQUI_PORT},broadcast \
+        ${SOCAT} - UDP-DATAGRAM:${AQUI_TARGET}:${AQUI_PORT},broadcast \
         2>/dev/null || true
 
     sleep ${AQUI_INTERVAL}

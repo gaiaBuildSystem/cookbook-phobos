@@ -36,6 +36,9 @@ The recipe depends on the `socat` and `net-tools` Debian packages, which are add
 |----------|---------|-------------|
 | `AQUI_PORT` | `9999` | UDP port the beacon is sent to |
 | `AQUI_INTERVAL` | `5` | Seconds between beacons |
+| `AQUI_TARGET` | `255.255.255.255` | Where the beacon is sent: the broadcast address, or one IPv4 address or host name. It's not in the unit; its default is in the script |
+
+The browser image (cookbook-wasm) sets `AQUI_TARGET=aqui.internal` with a drop-in, because a browser tab can't send a broadcast. Its Wisp server, `serve.mjs`, takes the beacon and lists the guest at `GET /aqui`.
 
 The defaults are set in `systemd/aqui.service`. To change them for an image, edit the `Environment=` lines of the unit. To change them on a running device, use a drop-in:
 
